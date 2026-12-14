@@ -1,0 +1,49 @@
+services:
+  cartservice:
+    image:
+      repository: yaraelkousy/cartservice
+      tag: e74fb8f
+    replicas: 1
+    resources:
+      requests:
+        cpu: 200m
+        memory: 64Mi
+      limits:
+        cpu: 300m
+        memory: 128Mi
+  currencyservice:
+    image:
+      repository: yaraelkousy/currencyservice
+      tag: c78650e
+    replicas: 1
+    resources:
+      requests:
+        cpu: 100m
+        memory: 64Mi
+      limits:
+        cpu: 200m
+        memory: 128Mi
+  frontend:
+    image:
+      repository: yaraelkousy/frontend
+      tag: bd9d0f0
+    replicas: 1
+    resources:
+      requests:
+        cpu: 100m
+        memory: 64Mi
+      limits:
+        cpu: 200m
+        memory: 128Mi
+  productcatalogservice:
+    image:
+      repository: yaraelkousy/productcatalogservice
+      tag: 24b301a
+    replicas: 1
+    resources:
+      requests:
+        cpu: 100m
+        memory: 64Mi
+      limits:
+        cpu: 200m
+        memory: 128Mi
