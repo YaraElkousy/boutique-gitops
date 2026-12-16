@@ -1,0 +1,4 @@
+frontend:
+  replicas: 3
+  # Empty means keep the frontend image from your own copied manifest.
+  imageOverride: ""

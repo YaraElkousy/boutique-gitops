@@ -1,0 +1,37 @@
+{{- /* Keep project-specific resources intact. Override only the frontend fields used today. */ -}}
+{{- $frontendCount := 0 -}}
+{{- $files := .Files.Glob "files/*.y*ml" -}}
+{{- if eq (len $files) 0 -}}
+  {{- fail "Copy your Day 1 manifests/plain YAML files into charts/boutique-day2/files first" -}}
+{{- end -}}
+{{- range $path, $_ := $files -}}
+  {{- range $document := regexSplit "(?m)^---[ \t\r]*$" ($.Files.Get $path) -1 -}}
+    {{- if trim $document -}}
+      {{- $resource := fromYaml $document -}}
+      {{- if or (hasKey $resource "Error") (not $resource.kind) -}}
+        {{- fail (printf "Invalid Kubernetes YAML in %s" $path) -}}
+      {{- end -}}
+      {{- if or (eq $resource.kind "Secret") (eq $resource.kind "List") (eq $resource.kind "Namespace") -}}
+        {{- fail (printf "%s in %s requires review; keep Secrets/Namespace outside this chart and expand Lists first" $resource.kind $path) -}}
+      {{- end -}}
+      {{- if and $resource.metadata.namespace (ne $resource.metadata.namespace $.Release.Namespace) -}}
+        {{- fail (printf "Namespace mismatch in %s" $path) -}}
+      {{- end -}}
+      {{- if and (eq $resource.kind "Deployment") (eq $resource.metadata.name "frontend") -}}
+        {{- $frontendCount = add1 $frontendCount -}}
+        {{- if ne (len $resource.spec.template.spec.containers) 1 -}}
+          {{- fail "Frontend sidecars require a reviewed adaptation before using this two-field exercise" -}}
+        {{- end -}}
+        {{- $_ := set $resource.spec "replicas" (int $.Values.frontend.replicas) -}}
+        {{- if $.Values.frontend.imageOverride -}}
+          {{- $_ := set (index $resource.spec.template.spec.containers 0) "image" $.Values.frontend.imageOverride -}}
+        {{- end }}
+      {{- end }}
+---
+{{ toYaml $resource }}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if ne (int $frontendCount) 1 -}}
+  {{- fail "Expected exactly one Deployment named frontend in the copied manifests" -}}
+{{- end -}}
