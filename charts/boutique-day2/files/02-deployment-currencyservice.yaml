@@ -20,7 +20,7 @@ spec:
         fsGroup: 1000
       containers:
       - name: server
-        image: yaraelkousy/currencyservice:c78650e
+        image: yaraelkousy/currencyservice:df884e4
         ports:
         - containerPort: 7000
         env:
