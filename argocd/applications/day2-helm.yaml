@@ -17,5 +17,8 @@ spec:
     server: https://kubernetes.default.svc
     namespace: boutique
   syncPolicy:
+    automated:
+      selfHeal: true
+      prune: false
     syncOptions:
       - FailOnSharedResource=true
