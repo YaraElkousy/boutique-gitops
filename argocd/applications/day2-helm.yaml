@@ -18,6 +18,7 @@ spec:
     namespace: boutique
   syncPolicy:
     automated:
+      enabled: true
       selfHeal: true
       prune: false
     syncOptions:
